@@ -67,8 +67,21 @@ const products = {
   }
 };
 
+
 const id = new URLSearchParams(location.search).get("id");
 const product = products[id];
+
+let productQuantity = 1;
+
+function changeProductQuantity(amount) {
+  productQuantity += amount;
+
+  if (productQuantity < 1) {
+    productQuantity = 1;
+  }
+
+  document.getElementById("productQuantity").textContent = productQuantity;
+}
 
 if (product) {
   document.getElementById("productImage").src = product.image;
@@ -82,22 +95,27 @@ if (product) {
     const existing = cart.find(item => item.name === product.name);
 
     if (existing) {
-      existing.quantity++;
+      existing.quantity += productQuantity;
     } else {
       cart.push({
         name: product.name,
         price: product.price,
-        quantity: 1
+        quantity: productQuantity
       });
     }
 
     localStorage.setItem("monoCart", JSON.stringify(cart));
-    alert("เพิ่มสินค้าลงตะกร้าแล้ว");
+
+    alert("เพิ่มสินค้า " + productQuantity + " ชิ้นลงตะกร้าแล้ว");
+
+    productQuantity = 1;
+    document.getElementById("productQuantity").textContent = 1;
   };
 } else {
   document.querySelector("main").innerHTML =
     "<h2>ไม่พบสินค้าที่ต้องการ</h2><a href='index.html'>กลับหน้าร้าน</a>";
 }
+
 </script>
 
 </body>
