@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MONO Store | Premium Technology</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -33,38 +33,55 @@
   <p>คัดสรรสินค้าเพื่อประสบการณ์ที่ดีกว่า</p>
 
   <div class="products">
+
+    <!-- Smart Phone -->
     <div class="product">
-     <div class="picture">
-  <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
-       alt="Smart Phone" loading="lazy">
-</div>
-      <h3>Smart Phone</h3>
+      <a href="product.html?id=phone">
+        <div class="picture">
+          <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
+               alt="Smart Phone" loading="lazy">
+        </div>
+      </a>
+      <h3>
+        <a href="product.html?id=phone">Smart Phone</a>
+      </h3>
       <p>สมาร์ตโฟนดีไซน์มินิมอล</p>
       <div class="price">฿19,900</div>
       <button onclick="addToCart('Smart Phone',19900)">เพิ่มลงตะกร้า</button>
     </div>
 
+    <!-- Ultra Laptop -->
     <div class="product">
-      <div class="picture">
-  <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
-       alt="Ultra Laptop" loading="lazy">
-</div>
-      <h3>Ultra Laptop</h3>
+      <a href="product.html?id=laptop">
+        <div class="picture">
+          <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
+               alt="Ultra Laptop" loading="lazy">
+        </div>
+      </a>
+      <h3>
+        <a href="product.html?id=laptop">Ultra Laptop</a>
+      </h3>
       <p>ประสิทธิภาพสำหรับทุกการทำงาน</p>
       <div class="price">฿39,900</div>
       <button onclick="addToCart('Ultra Laptop',39900)">เพิ่มลงตะกร้า</button>
     </div>
 
+    <!-- Wireless Headphone -->
     <div class="product">
-     <div class="picture">
-  <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
-       alt="Wireless Headphone" loading="lazy">
-</div>
-      <h3>Wireless Headphone</h3>
+      <a href="product.html?id=headphone">
+        <div class="picture">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
+               alt="Wireless Headphone" loading="lazy">
+        </div>
+      </a>
+      <h3>
+        <a href="product.html?id=headphone">Wireless Headphone</a>
+      </h3>
       <p>เสียงคมชัด พร้อมดีไซน์เรียบหรู</p>
       <div class="price">฿5,900</div>
       <button onclick="addToCart('Wireless Headphone',5900)">เพิ่มลงตะกร้า</button>
     </div>
+
   </div>
 </section>
 
@@ -84,22 +101,21 @@
 <script>
 let cart = JSON.parse(localStorage.getItem('monoCart')) || [];
 
-  function addToCart(name, price) {
-    const item = cart.find(product => product.name === name);
+function addToCart(name, price) {
+  const item = cart.find(product => product.name === name);
 
-    if (item) {
-      item.quantity++;
-    } else {
-      cart.push({ name, price, quantity: 1 });
-    }
-
-    updateCart();
+  if (item) {
+    item.quantity++;
+  } else {
+    cart.push({ name, price, quantity: 1 });
   }
 
+  updateCart();
+}
 
 function updateCart() {
   localStorage.setItem('monoCart', JSON.stringify(cart));
-  
+
   const cartItems = document.getElementById('cart-items');
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -142,19 +158,19 @@ function removeItem(index) {
   updateCart();
 }
 
-
-  function checkout() {
-    if (cart.length === 0) {
-      alert('กรุณาเลือกสินค้าก่อน');
-      return;
-    }
-
-    alert('ระบบตัวอย่าง: ยอดสั่งซื้อ ฿' +
-      cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-      .toLocaleString('th-TH') +
-      '\\nขั้นตอนชำระเงินจริงจะพัฒนาเพิ่มเติม');
-
+function checkout() {
+  if (cart.length === 0) {
+    alert('กรุณาเลือกสินค้าก่อน');
+    return;
   }
+
+  alert('ระบบตัวอย่าง: ยอดสั่งซื้อ ฿' +
+    cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    .toLocaleString('th-TH') +
+    '\nขั้นตอนชำระเงินจริงจะพัฒนาเพิ่มเติม');
+}
+
+updateCart();
 </script>
 
 </body>
