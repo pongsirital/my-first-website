@@ -4,42 +4,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My First Website</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f7f1e8;
-      color: #49382b;
-      text-align: center;
-      padding: 80px 20px;
-    }
-
-    .card {
-      max-width: 500px;
-      margin: auto;
-      padding: 40px 25px;
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 5px 20px #0001;
-    }
-
-    button {
-      background: #795548;
-      color: white;
-      border: 0;
-      padding: 14px 25px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-  </style>
+  <title>MONO Store | Premium Technology</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="card">
-    <h1>ยินดีต้อนรับ</h1>
-    <p>นี่คือเว็บไซต์แรกของฉัน</p>
-    <button onclick="alert('เว็บไซต์ทำงานแล้ว!')">
-      คลิกที่นี่
-    </button>
+
+<header>
+  <nav>
+    <div class="logo">MONO.</div>
+    <div>
+      <a href="#home">หน้าหลัก</a>
+      <a href="#products">สินค้า</a>
+      <a href="#cart">ตะกร้า (<span id="cart-count">0</span>)</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>Technology.<br>Made Simple.</h1>
+  <p>เทคโนโลยีที่ดี เริ่มต้นจากความเรียบง่าย</p>
+  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+    เลือกซื้อสินค้า
+  </button>
+</section>
+
+<section class="section" id="products">
+  <h2>สินค้าแนะนำ</h2>
+  <p>คัดสรรสินค้าเพื่อประสบการณ์ที่ดีกว่า</p>
+
+  <div class="products">
+    <div class="product">
+      <div class="picture">📱</div>
+      <h3>Smart Phone</h3>
+      <p>สมาร์ตโฟนดีไซน์มินิมอล</p>
+      <div class="price">฿19,900</div>
+      <button onclick="addToCart('Smart Phone',19900)">เพิ่มลงตะกร้า</button>
+    </div>
+
+    <div class="product">
+      <div class="picture">💻</div>
+      <h3>Ultra Laptop</h3>
+      <p>ประสิทธิภาพสำหรับทุกการทำงาน</p>
+      <div class="price">฿39,900</div>
+      <button onclick="addToCart('Ultra Laptop',39900)">เพิ่มลงตะกร้า</button>
+    </div>
+
+    <div class="product">
+      <div class="picture">🎧</div>
+      <h3>Wireless Headphone</h3>
+      <p>เสียงคมชัด พร้อมดีไซน์เรียบหรู</p>
+      <div class="price">฿5,900</div>
+      <button onclick="addToCart('Wireless Headphone',5900)">เพิ่มลงตะกร้า</button>
+    </div>
   </div>
+</section>
+
+<section class="section" id="cart">
+  <h2>ตะกร้าสินค้า</h2>
+  <div class="cart">
+    <div id="cart-items">ยังไม่มีสินค้าในตะกร้า</div>
+    <h3>ยอดรวม: ฿<span id="total">0</span></h3>
+    <button class="checkout" onclick="checkout()">สั่งซื้อสินค้า</button>
+  </div>
+</section>
+
+<footer>
+  © 2026 MONO Store. All rights reserved.
+</footer>
+
+<script>
+  let cart = [];
+
+  function addToCart(name, price) {
+    const item = cart.find(product => product.name === name);
+
+    if (item) {
+      item.quantity++;
+    } else {
+      cart.push({ name, price, quantity: 1 });
+    }
+
+    updateCart();
+  }
+
+  function updateCart() {
+    const cartItems = document.getElementById('cart-items');
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('total').textContent = total.toLocaleString('th-TH');
+
+    if (cart.length === 0) {
+      cartItems.textContent = 'ยังไม่มีสินค้าในตะกร้า';
+      return;
+    }
+
+    cartItems.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <span>${item.name} × ${item.quantity}</span>
+        <span>฿${(item.price * item.quantity).toLocaleString('th-TH')}</span>
+      </div>
+    `).join('');
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      alert('กรุณาเลือกสินค้าก่อน');
+      return;
+    }
+
+    alert('ระบบตัวอย่าง: ยอดสั่งซื้อ ฿' +
+      cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+      .toLocaleString('th-TH') +
+      '\\nขั้นตอนชำระเงินจริงจะพัฒนาเพิ่มเติม');
+
+  }
+</script>
+
 </body>
 </html>
