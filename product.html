@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รายละเอียดสินค้า | MONO Store</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">MONO Store</div>
+    <a href="index.html">กลับหน้าร้าน</a>
+  </nav>
+</header>
+
+<main class="section">
+  <div class="product-detail">
+    <div class="picture">
+      <img id="productImage" src="" alt="สินค้า">
+    </div>
+
+    <div>
+      <h1 id="productName">สินค้า</h1>
+      <p id="productDescription"></p>
+      <h2 id="productPrice"></h2>
+      <button id="addButton">เพิ่มลงตะกร้า</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const products = {
+  phone: {
+    name: "Smart Phone",
+    price: 19900,
+    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800",
+    description: "สมาร์ตโฟนดีไซน์ทันสมัย ประสิทธิภาพสูง เหมาะสำหรับการใช้งานทุกวัน"
+  },
+  laptop: {
+    name: "Ultra Laptop",
+    price: 39900,
+    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800",
+    description: "แล็ปท็อปประสิทธิภาพสูง สำหรับการทำงานและความบันเทิง"
+  },
+  headphone: {
+    name: "Wireless Headphone",
+    price: 5900,
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+    description: "หูฟังไร้สาย ดีไซน์เรียบหรู พร้อมประสบการณ์เสียงคุณภาพ"
+  }
+};
+
+const id = new URLSearchParams(location.search).get("id");
+const product = products[id];
+
+if (product) {
+  document.getElementById("productImage").src = product.image;
+  document.getElementById("productName").textContent = product.name;
+  document.getElementById("productDescription").textContent = product.description;
+  document.getElementById("productPrice").textContent =
+    product.price.toLocaleString("th-TH") + " บาท";
+
+  document.getElementById("addButton").onclick = () => {
+    let cart = JSON.parse(localStorage.getItem("monoCart")) || [];
+    const existing = cart.find(item => item.name === product.name);
+
+    if (existing) {
+      existing.quantity++;
+    } else {
+      cart.push({
+        name: product.name,
+        price: product.price,
+        quantity: 1
+      });
+    }
+
+    localStorage.setItem("monoCart", JSON.stringify(cart));
+    alert("เพิ่มสินค้าลงตะกร้าแล้ว");
+  };
+} else {
+  document.querySelector("main").innerHTML =
+    "<h2>ไม่พบสินค้าที่ต้องการ</h2><a href='index.html'>กลับหน้าร้าน</a>";
+}
+</script>
+
+</body>
+</html>
