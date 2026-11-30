@@ -73,7 +73,7 @@
 </footer>
 
 <script>
-  let cart = [];
+let cart = JSON.parse(localStorage.getItem('monoCart')) || [];
 
   function addToCart(name, price) {
     const item = cart.find(product => product.name === name);
@@ -89,6 +89,8 @@
 
 
 function updateCart() {
+  localStorage.setItem('monoCart', JSON.stringify(cart));
+  
   const cartItems = document.getElementById('cart-items');
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
