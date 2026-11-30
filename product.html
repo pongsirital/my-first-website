@@ -32,8 +32,15 @@
     <div>
       <h1 id="productName">สินค้า</h1>
       <p id="productDescription"></p>
-      <h2 id="productPrice"></h2>
-      <button id="addButton">เพิ่มลงตะกร้า</button>
+<h2 id="productPrice"></h2>
+
+<div class="quantity-control">
+  <button onclick="changeProductQuantity(-1)">−</button>
+  <span id="productQuantity">1</span>
+  <button onclick="changeProductQuantity(1)">+</button>
+</div>
+
+<button id="addButton">เพิ่มลงตะกร้า</button>
     </div>
   </div>
 </main>
