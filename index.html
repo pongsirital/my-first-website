@@ -5,93 +5,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MONO Store | Premium Technology</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="store.js"></script>
 </head>
 <body>
 
 <header>
   <nav>
-    <div class="logo">MONO.</div>
+    <a class="logo" href="index.html">MONO.</a>
     <div>
-      <a href="#home">หน้าหลัก</a>
-      <a href="#products">สินค้า</a>
-      <a href="#cart">ตะกร้า (<span id="cart-count">0</span>)</a>
+      <a href="index.html">หน้าหลัก</a>
+      <a href="products.html">สินค้าทั้งหมด</a>
+      <a href="cart.html">ตะกร้า (<span class="cart-badge" data-cart-count>0</span>)</a>
+      <a href="products.html?favorite=true">รายการโปรด</a>
     </div>
   </nav>
 </header>
 
-<section class="hero" id="home">
+<section class="hero">
   <h1>Technology.<br>Made Simple.</h1>
   <p>เทคโนโลยีที่ดี เริ่มต้นจากความเรียบง่าย</p>
-  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
-    เลือกซื้อสินค้า
-  </button>
+  <a href="products.html" class="primary-button">เลือกซื้อสินค้า</a>
 </section>
 
-<section class="section" id="products">
+<section class="section">
   <h2>สินค้าแนะนำ</h2>
-  <p>คัดสรรสินค้าเพื่อประสบการณ์ที่ดีกว่า</p>
-
-  <div class="products">
-
-    <!-- Smart Phone -->
-    <div class="product">
-      <a href="product.html?id=phone">
-        <div class="picture">
-          <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
-               alt="Smart Phone" loading="lazy">
-        </div>
-      </a>
-      <h3>
-        <a href="product.html?id=phone">Smart Phone</a>
-      </h3>
-      <p>สมาร์ตโฟนดีไซน์มินิมอล</p>
-      <div class="price">฿19,900</div>
-      <button onclick="addToCart('Smart Phone',19900)">เพิ่มลงตะกร้า</button>
-    </div>
-
-    <!-- Ultra Laptop -->
-    <div class="product">
-      <a href="product.html?id=laptop">
-        <div class="picture">
-          <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
-               alt="Ultra Laptop" loading="lazy">
-        </div>
-      </a>
-      <h3>
-        <a href="product.html?id=laptop">Ultra Laptop</a>
-      </h3>
-      <p>ประสิทธิภาพสำหรับทุกการทำงาน</p>
-      <div class="price">฿39,900</div>
-      <button onclick="addToCart('Ultra Laptop',39900)">เพิ่มลงตะกร้า</button>
-    </div>
-
-    <!-- Wireless Headphone -->
-    <div class="product">
-      <a href="product.html?id=headphone">
-        <div class="picture">
-          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
-               alt="Wireless Headphone" loading="lazy">
-        </div>
-      </a>
-      <h3>
-        <a href="product.html?id=headphone">Wireless Headphone</a>
-      </h3>
-      <p>เสียงคมชัด พร้อมดีไซน์เรียบหรู</p>
-      <div class="price">฿5,900</div>
-      <button onclick="addToCart('Wireless Headphone',5900)">เพิ่มลงตะกร้า</button>
-    </div>
-
-  </div>
+  <p class="section-intro">คัดสรรสินค้าเพื่อประสบการณ์ที่ดีกว่า</p>
+  <div class="products" id="featuredProducts"></div>
 </section>
 
-<section class="section" id="cart">
-  <h2>ตะกร้าสินค้า</h2>
-  <div class="cart">
-    <div id="cart-items">ยังไม่มีสินค้าในตะกร้า</div>
-    <h3>ยอดรวม: ฿<span id="total">0</span></h3>
-    <button class="checkout" onclick="checkout()">สั่งซื้อสินค้า</button>
-  </div>
+<section class="section">
+  <h2>สินค้าขายดี</h2>
+  <p class="section-intro">สินค้าที่ลูกค้าเลือกซื้อ</p>
+  <div class="products" id="bestSellerProducts"></div>
 </section>
 
 <footer>
@@ -99,78 +45,50 @@
 </footer>
 
 <script>
-let cart = JSON.parse(localStorage.getItem('monoCart')) || [];
+function renderProduct(product) {
+  const favorite = isFavorite(product.id);
 
-function addToCart(name, price) {
-  const item = cart.find(product => product.name === name);
-
-  if (item) {
-    item.quantity++;
-  } else {
-    cart.push({ name, price, quantity: 1 });
-  }
-
-  updateCart();
-}
-
-function updateCart() {
-  localStorage.setItem('monoCart', JSON.stringify(cart));
-
-  const cartItems = document.getElementById('cart-items');
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  document.getElementById('cart-count').textContent = count;
-  document.getElementById('total').textContent = total.toLocaleString('th-TH');
-
-  if (cart.length === 0) {
-    cartItems.textContent = 'ยังไม่มีสินค้าในตะกร้า';
-    return;
-  }
-
-  cartItems.innerHTML = cart.map((item, index) => `
-    <div class="cart-item">
+  return `
+    <div class="product">
+      <a href="product.html?id=${product.id}">
+        <div class="picture">
+          <img src="${product.image}" alt="${product.name}" loading="lazy">
+        </div>
+        <h3>${product.name}</h3>
+      </a>
+      <p>${product.description}</p>
+      <div class="price">฿${formatPrice(product.price)}</div>
       <div>
-        <strong>${item.name}</strong>
-        <div>฿${item.price.toLocaleString('th-TH')} × ${item.quantity}</div>
+        ${product.featured ? '<span class="tag">สินค้าแนะนำ</span>' : ''}
+        ${product.bestseller ? '<span class="tag">ขายดี</span>' : ''}
       </div>
-      <div>
-        <button onclick="changeQuantity(${index}, -1)">−</button>
-        <button onclick="changeQuantity(${index}, 1)">+</button>
-        <button onclick="removeItem(${index})">ลบ</button>
+      <div class="product-actions">
+        <button onclick="addToCart('${product.id}', 1)">เพิ่มลงตะกร้า</button>
+        <button class="favorite-button ${favorite ? 'active' : ''}"
+          onclick="handleFavorite('${product.id}')"
+          aria-label="เพิ่มหรือลบรายการโปรด">
+          ${favorite ? '♥' : '♡'}
+        </button>
       </div>
     </div>
-  `).join('');
+  `;
 }
 
-function changeQuantity(index, amount) {
-  cart[index].quantity += amount;
-
-  if (cart[index].quantity <= 0) {
-    cart.splice(index, 1);
-  }
-
-  updateCart();
+function handleFavorite(id) {
+  toggleWishlist(id);
+  renderHome();
 }
 
-function removeItem(index) {
-  cart.splice(index, 1);
-  updateCart();
+function renderHome() {
+  document.getElementById("featuredProducts").innerHTML =
+    PRODUCTS.filter(item => item.featured).map(renderProduct).join("");
+
+  document.getElementById("bestSellerProducts").innerHTML =
+    PRODUCTS.filter(item => item.bestseller).map(renderProduct).join("");
 }
 
-function checkout() {
-  if (cart.length === 0) {
-    alert('กรุณาเลือกสินค้าก่อน');
-    return;
-  }
-
-  alert('ระบบตัวอย่าง: ยอดสั่งซื้อ ฿' +
-    cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    .toLocaleString('th-TH') +
-    '\nขั้นตอนชำระเงินจริงจะพัฒนาเพิ่มเติม');
-}
-
-updateCart();
+renderHome();
+updateCartBadges();
 </script>
 
 </body>
