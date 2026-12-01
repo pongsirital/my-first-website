@@ -4,142 +4,356 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shopping Cart - MONO Store">
   <title>ตะกร้าสินค้า | MONO Store</title>
-  <link rel="stylesheet" href="style.css?v=4">
+
+  <link rel="stylesheet" href="style.css">
   <script src="store.js"></script>
+
+  <style>
+    .cart-container {
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .cart-item h3 {
+      margin: 0 0 8px;
+    }
+
+    .cart-price {
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quantity-control button {
+      width: 32px;
+      height: 32px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .remove-button {
+      border: none;
+      background: none;
+      color: #d33;
+      cursor: pointer;
+      margin-top: 10px;
+      padding: 0;
+    }
+
+    .cart-summary {
+      max-width: 400px;
+      margin: 30px 0 30px auto;
+      padding: 25px;
+      border: 1px solid #eee;
+      border-radius: 16px;
+    }
+
+    .cart-summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .cart-summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: 700;
+      padding-top: 18px;
+      border-top: 1px solid #eee;
+    }
+
+    .checkout-button {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #1d1d1f;
+      color: white;
+      padding: 15px;
+      border-radius: 30px;
+      margin-top: 20px;
+      box-sizing: border-box;
+    }
+
+    .checkout-button:hover {
+      background: #333;
+    }
+
+    .continue-shopping {
+      display: inline-block;
+      color: #555;
+      text-decoration: none;
+      margin-top: 20px;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 70px 20px;
+    }
+
+    .empty-cart h2 {
+      margin-bottom: 10px;
+    }
+
+    .empty-cart a {
+      display: inline-block;
+      margin-top: 20px;
+      background: #1d1d1f;
+      color: white;
+      text-decoration: none;
+      padding: 12px 25px;
+      border-radius: 30px;
+    }
+
+    @media (max-width: 600px) {
+      .cart-item {
+        grid-template-columns: 75px 1fr;
+        gap: 12px;
+      }
+
+      .cart-item img {
+        width: 75px;
+        height: 75px;
+      }
+
+      .cart-item-action {
+        grid-column: 2;
+      }
+
+      .cart-summary {
+        max-width: none;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-  <nav>
-    <a class="logo" href="index.html">MONO.</a>
-    <div>
-      <a href="index.html">หน้าหลัก</a>
-      <a href="products.html">สินค้า</a>
-      <a href="cart.html">ตะกร้า (<span class="cart-badge" data-cart-count>0</span>)</a>
-      <a href="products.html?favorite=true">รายการโปรด</a>
-    </div>
-  </nav>
-</header>
+  <header>
+    <nav>
+      <a href="index.html">MONO.</a>
 
-<main class="section">
-  <h2>ตะกร้าสินค้า</h2>
-  <p class="section-intro">ตรวจสอบสินค้าก่อนดำเนินการสั่งซื้อ</p>
-
-  <div class="cart">
-    <div id="cartItems"></div>
-
-    <div class="cart-total">
-      <h3>ยอดรวม: ฿<span id="cartTotal">0</span></h3>
-      <a href="products.html" class="back-link">เลือกซื้อสินค้าต่อ</a>
-      <br>
-      <button class="checkout" onclick="checkout()">
-        ดำเนินการสั่งซื้อ
-      </button>
-    </div>
-  </div>
-</main>
-
-<footer>
-  © 2026 MONO Store. All rights reserved.
-</footer>
-
-<script>
-function renderCart() {
-  const cart = getCart();
-  const container = document.getElementById("cartItems");
-
-  if (cart.length === 0) {
-    container.innerHTML = `
-      <div class="empty-message">
-        ยังไม่มีสินค้าในตะกร้า
-        <br><br>
-        <a href="products.html" class="back-link">เลือกซื้อสินค้า</a>
+      <div>
+        <a href="index.html">หน้าหลัก</a>
+        <a href="products.html">สินค้า</a>
+        <a href="cart.html">
+          ตะกร้า (<span data-cart-count>0</span>)
+        </a>
       </div>
-    `;
+    </nav>
+  </header>
 
-    document.getElementById("cartTotal").textContent = "0";
-    updateCartBadges();
-    return;
-  }
+  <main class="cart-container">
 
-  container.innerHTML = cart.map(item => {
-    const product = PRODUCTS.find(p => p.id === item.id);
-    if (!product) return "";
+    <h1>ตะกร้าสินค้า</h1>
+    <p>ตรวจสอบรายการสินค้าก่อนดำเนินการสั่งซื้อ</p>
 
-    return `
-      <div class="cart-item">
-        <div>
-          <strong>${product.name}</strong>
-          <div>฿${formatPrice(product.price)} × ${item.quantity}</div>
-          <div>รวม ฿${formatPrice(product.price * item.quantity)}</div>
-        </div>
+    <div id="cartContent"></div>
 
-        <div class="product-actions">
-          <button onclick="changeCartQuantity('${item.id}', -1)">−</button>
-          <strong>${item.quantity}</strong>
-          <button onclick="changeCartQuantity('${item.id}', 1)">+</button>
-          <button onclick="removeCartItem('${item.id}')">ลบ</button>
-        </div>
-      </div>
-    `;
-  }).join("");
+    <a href="products.html" class="continue-shopping">
+      ← เลือกซื้อสินค้าต่อ
+    </a>
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity, 0
-  );
+  </main>
 
-  document.getElementById("cartTotal").textContent =
-    formatPrice(total);
+  <script>
+    const cartContent = document.getElementById("cartContent");
 
-  updateCartBadges();
-}
+    function formatMoney(value) {
+      return Number(value).toLocaleString("th-TH") + " บาท";
+    }
 
-function changeCartQuantity(id, amount) {
-  const cart = getCart();
-  const item = cart.find(p => p.id === id);
+    function renderCart() {
+      const cart = getCart();
 
-  if (!item) return;
+      updateCartBadges();
+      cartContent.replaceChildren();
 
-  item.quantity += amount;
+      if (cart.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-cart";
 
-  if (item.quantity <= 0) {
-    const index = cart.indexOf(item);
-    cart.splice(index, 1);
-  }
+        const heading = document.createElement("h2");
+        heading.textContent = "ตะกร้าสินค้าว่างเปล่า";
 
-  saveCart(cart);
-  renderCart();
-}
+        const message = document.createElement("p");
+        message.textContent = "ยังไม่มีสินค้าในตะกร้าของคุณ";
 
-function removeCartItem(id) {
-  const cart = getCart().filter(item => item.id !== id);
-  saveCart(cart);
-  renderCart();
-}
+        const link = document.createElement("a");
+        link.href = "products.html";
+        link.textContent = "เลือกซื้อสินค้า";
 
-function checkout() {
-  const cart = getCart();
+        empty.append(heading, message, link);
+        cartContent.appendChild(empty);
+        return;
+      }
 
-  if (cart.length === 0) {
-    alert("กรุณาเลือกสินค้าก่อน");
-    return;
-  }
+      let subtotal = 0;
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity, 0
-  );
+      const itemsContainer = document.createElement("div");
 
-  alert(
-    "ระบบตัวอย่าง\n" +
-    "ยอดสั่งซื้อ ฿" + formatPrice(total) +
-    "\nระบบชำระเงินจริงจะพัฒนาในระยะถัดไป"
-  );
-}
+      cart.forEach(item => {
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const price = Math.max(0, Number(item.price) || 0);
+        const itemTotal = price * quantity;
 
-renderCart();
-</script>
+        subtotal += itemTotal;
+
+        const product = PRODUCTS.find(p => p.id === item.id);
+
+        const itemElement = document.createElement("div");
+        itemElement.className = "cart-item";
+
+        const image = document.createElement("img");
+        image.src = product ? product.image : "";
+        image.alt = item.name;
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+
+        const priceText = document.createElement("div");
+        priceText.className = "cart-price";
+        priceText.textContent = formatMoney(price);
+
+        const quantityControl = document.createElement("div");
+        quantityControl.className = "quantity-control";
+
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        decrease.textContent = "−";
+        decrease.setAttribute("aria-label", "ลดจำนวน");
+        decrease.addEventListener("click", () => {
+          changeQuantity(item.id, -1);
+        });
+
+        const quantityText = document.createElement("span");
+        quantityText.textContent = quantity;
+
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.textContent = "+";
+        increase.setAttribute("aria-label", "เพิ่มจำนวน");
+        increase.addEventListener("click", () => {
+          changeQuantity(item.id, 1);
+        });
+
+        quantityControl.append(decrease, quantityText, increase);
+
+        details.append(name, priceText, quantityControl);
+
+        const action = document.createElement("div");
+        action.className = "cart-item-action";
+
+        const itemTotalText = document.createElement("strong");
+        itemTotalText.textContent = formatMoney(itemTotal);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-button";
+        removeButton.textContent = "ลบสินค้า";
+        removeButton.addEventListener("click", () => {
+          removeItem(item.id);
+        });
+
+        action.append(itemTotalText, document.createElement("br"), removeButton);
+
+        itemElement.append(image, details, action);
+        itemsContainer.appendChild(itemElement);
+      });
+
+      cartContent.appendChild(itemsContainer);
+
+      const summary = document.createElement("section");
+      summary.className = "cart-summary";
+
+      const totalRow = document.createElement("div");
+      totalRow.className = "cart-summary-total";
+
+      const label = document.createElement("span");
+      label.textContent = "ยอดรวมสินค้า";
+
+      const total = document.createElement("span");
+      total.textContent = formatMoney(subtotal);
+
+      totalRow.append(label, total);
+
+      const checkoutButton = document.createElement("a");
+      checkoutButton.href = "checkout.html";
+      checkoutButton.className = "checkout-button";
+      checkoutButton.textContent = "ดำเนินการสั่งซื้อ";
+
+      summary.append(totalRow, checkoutButton);
+      cartContent.appendChild(summary);
+    }
+
+    function changeQuantity(id, amount) {
+      const cart = getCart();
+      const item = cart.find(product => product.id === id);
+
+      if (!item) return;
+
+      item.quantity += amount;
+
+      if (item.quantity <= 0) {
+        const confirmed = confirm("ต้องการลบสินค้านี้ออกจากตะกร้าหรือไม่?");
+
+        if (!confirmed) {
+          item.quantity = 1;
+          return;
+        }
+
+        const updatedCart = cart.filter(product => product.id !== id);
+        saveCart(updatedCart);
+      } else {
+        saveCart(cart);
+      }
+
+      renderCart();
+    }
+
+    function removeItem(id) {
+      const confirmed = confirm("ต้องการลบสินค้านี้ออกจากตะกร้าหรือไม่?");
+
+      if (!confirmed) return;
+
+      const updatedCart = getCart().filter(item => item.id !== id);
+
+      saveCart(updatedCart);
+      renderCart();
+    }
+
+    renderCart();
+  </script>
 
 </body>
 </html>
-
