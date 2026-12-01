@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตะกร้าสินค้า | MONO Store</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="store.js"></script>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a class="logo" href="index.html">MONO.</a>
+    <div>
+      <a href="index.html">หน้าหลัก</a>
+      <a href="products.html">สินค้า</a>
+      <a href="cart.html">ตะกร้า (<span class="cart-badge" data-cart-count>0</span>)</a>
+      <a href="products.html?favorite=true">รายการโปรด</a>
+    </div>
+  </nav>
+</header>
+
+<main class="section">
+  <h2>ตะกร้าสินค้า</h2>
+  <p class="section-intro">ตรวจสอบสินค้าก่อนดำเนินการสั่งซื้อ</p>
+
+  <div class="cart">
+    <div id="cartItems"></div>
+
+    <div class="cart-total">
+      <h3>ยอดรวม: ฿<span id="cartTotal">0</span></h3>
+      <a href="products.html" class="back-link">เลือกซื้อสินค้าต่อ</a>
+      <br>
+      <button class="checkout" onclick="checkout()">
+        ดำเนินการสั่งซื้อ
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  © 2026 MONO Store. All rights reserved.
+</footer>
+
+<script>
+function renderCart() {
+  const cart = getCart();
+  const container = document.getElementById("cartItems");
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="empty-message">
+        ยังไม่มีสินค้าในตะกร้า
+        <br><br>
+        <a href="products.html" class="back-link">เลือกซื้อสินค้า</a>
+      </div>
+    `;
+
+    document.getElementById("cartTotal").textContent = "0";
+    updateCartBadges();
+    return;
+  }
+
+  container.innerHTML = cart.map(item => {
+    const product = PRODUCTS.find(p => p.id === item.id);
+    if (!product) return "";
+
+    return `
+      <div class="cart-item">
+        <div>
+          <strong>${product.name}</strong>
+          <div>฿${formatPrice(product.price)} × ${item.quantity}</div>
+          <div>รวม ฿${formatPrice(product.price * item.quantity)}</div>
+        </div>
+
+        <div class="product-actions">
+          <button onclick="changeCartQuantity('${item.id}', -1)">−</button>
+          <strong>${item.quantity}</strong>
+          <button onclick="changeCartQuantity('${item.id}', 1)">+</button>
+          <button onclick="removeCartItem('${item.id}')">ลบ</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  document.getElementById("cartTotal").textContent =
+    formatPrice(total);
+
+  updateCartBadges();
+}
+
+function changeCartQuantity(id, amount) {
+  const cart = getCart();
+  const item = cart.find(p => p.id === id);
+
+  if (!item) return;
+
+  item.quantity += amount;
+
+  if (item.quantity <= 0) {
+    const index = cart.indexOf(item);
+    cart.splice(index, 1);
+  }
+
+  saveCart(cart);
+  renderCart();
+}
+
+function removeCartItem(id) {
+  const cart = getCart().filter(item => item.id !== id);
+  saveCart(cart);
+  renderCart();
+}
+
+function checkout() {
+  const cart = getCart();
+
+  if (cart.length === 0) {
+    alert("กรุณาเลือกสินค้าก่อน");
+    return;
+  }
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  alert(
+    "ระบบตัวอย่าง\n" +
+    "ยอดสั่งซื้อ ฿" + formatPrice(total) +
+    "\nระบบชำระเงินจริงจะพัฒนาในระยะถัดไป"
+  );
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
+
