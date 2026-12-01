@@ -1,1 +1,164 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สินค้าทั้งหมด | MONO Store</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="store.js"></script>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a class="logo" href="index.html">MONO.</a>
+    <div>
+      <a href="index.html">หน้าหลัก</a>
+      <a href="products.html">สินค้าทั้งหมด</a>
+      <a href="cart.html">ตะกร้า (<span class="cart-badge" data-cart-count>0</span>)</a>
+      <a href="products.html?favorite=true">รายการโปรด</a>
+    </div>
+  </nav>
+</header>
+
+<main class="section">
+  <h2 id="pageTitle">สินค้าทั้งหมด</h2>
+  <p class="section-intro">ค้นหาและเลือกสินค้าที่คุณต้องการ</p>
+
+  <div class="toolbar">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="ค้นหาชื่อสินค้า..."
+      aria-label="ค้นหาสินค้า">
+
+    <select id="categoryFilter" aria-label="กรองหมวดหมู่">
+      <option value="all">ทุกหมวดหมู่</option>
+      <option value="phone">สมาร์ตโฟน</option>
+      <option value="laptop">แล็ปท็อป</option>
+      <option value="audio">เครื่องเสียง</option>
+    </select>
+
+    <select id="priceFilter" aria-label="กรองราคา">
+      <option value="all">ทุกราคา</option>
+      <option value="10000">ไม่เกิน 10,000 บาท</option>
+      <option value="20000">ไม่เกิน 20,000 บาท</option>
+      <option value="40000">ไม่เกิน 40,000 บาท</option>
+    </select>
+  </div>
+
+  <div class="toolbar">
+    <select id="sortFilter" aria-label="เรียงลำดับสินค้า">
+      <option value="default">เรียงตามค่าเริ่มต้น</option>
+      <option value="low">ราคาน้อยไปมาก</option>
+      <option value="high">ราคามากไปน้อย</option>
+      <option value="name">เรียงตามชื่อ</option>
+    </select>
+  </div>
+
+  <p id="resultCount" class="section-intro"></p>
+  <div class="products" id="allProducts"></div>
+</main>
+
+<footer>
+  © 2026 MONO Store. All rights reserved.
+</footer>
+
+<script>
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const priceFilter = document.getElementById("priceFilter");
+const sortFilter = document.getElementById("sortFilter");
+const allProducts = document.getElementById("allProducts");
+
+const favoriteOnly =
+  new URLSearchParams(location.search).get("favorite") === "true";
+
+if (favoriteOnly) {
+  document.getElementById("pageTitle").textContent = "รายการโปรด";
+}
+
+function renderProducts() {
+  let result = [...PRODUCTS];
+
+  if (favoriteOnly) {
+    result = result.filter(item => isFavorite(item.id));
+  }
+
+  const keyword = searchInput.value.trim().toLowerCase();
+
+  if (keyword) {
+    result = result.filter(item =>
+      item.name.toLowerCase().includes(keyword) ||
+      item.description.toLowerCase().includes(keyword)
+    );
+  }
+
+  const category = categoryFilter.value;
+
+  if (category !== "all") {
+    result = result.filter(item => item.category === category);
+  }
+
+  const maxPrice = priceFilter.value;
+
+  if (maxPrice !== "all") {
+    result = result.filter(item => item.price <= Number(maxPrice));
+  }
+
+  if (sortFilter.value === "low") {
+    result.sort((a, b) => a.price - b.price);
+  } else if (sortFilter.value === "high") {
+    result.sort((a, b) => b.price - a.price);
+  } else if (sortFilter.value === "name") {
+    result.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  document.getElementById("resultCount").textContent =
+    "พบสินค้า " + result.length + " รายการ";
+
+  if (result.length === 0) {
+    allProducts.innerHTML =
+      '<div class="empty-message">ไม่พบสินค้าที่ค้นหา</div>';
+    return;
+  }
+
+  allProducts.innerHTML = result.map(product => `
+    <div class="product">
+      <a href="product.html?id=${product.id}">
+        <div class="picture">
+          <img src="${product.image}" alt="${product.name}" loading="lazy">
+        </div>
+        <h3>${product.name}</h3>
+      </a>
+      <p>${product.description}</p>
+      <div class="price">฿${formatPrice(product.price)}</div>
+      <div class="product-actions">
+        <button onclick="addToCart('${product.id}', 1)">เพิ่มลงตะกร้า</button>
+        <button class="favorite-button ${isFavorite(product.id) ? 'active' : ''}"
+          onclick="handleFavorite('${product.id}')">
+          ${isFavorite(product.id) ? '♥' : '♡'}
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function handleFavorite(id) {
+  toggleWishlist(id);
+  renderProducts();
+}
+
+searchInput.addEventListener("input", renderProducts);
+categoryFilter.addEventListener("change", renderProducts);
+priceFilter.addEventListener("change", renderProducts);
+sortFilter.addEventListener("change", renderProducts);
+
+renderProducts();
+updateCartBadges();
+</script>
+
+</body>
+</html>
+
