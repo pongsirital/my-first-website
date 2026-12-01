@@ -5,117 +5,106 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>รายละเอียดสินค้า | MONO Store</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="store.js"></script>
 </head>
 <body>
 
-
 <header>
   <nav>
-    <div class="logo">MONO.</div>
+    <a class="logo" href="index.html">MONO.</a>
     <div>
-      <a href="index.html">หน้าร้าน</a>
-      <a href="index.html#products">เลือกซื้อสินค้า</a>
-      <a href="index.html#cart">ตะกร้าสินค้า</a>
+      <a href="index.html">หน้าหลัก</a>
+      <a href="products.html">สินค้า</a>
+      <a href="cart.html">ตะกร้า (<span class="cart-badge" data-cart-count>0</span>)</a>
+      <a href="products.html?favorite=true">รายการโปรด</a>
     </div>
   </nav>
 </header>
 
-
 <main class="section">
-  <a href="index.html" class="back-link">← กลับหน้าร้าน</a>
-  <div class="product-detail">
-    <div class="picture">
-      <img id="productImage" src="" alt="สินค้า">
-    </div>
+  <a href="products.html" class="back-link">← กลับไปหน้าสินค้า</a>
 
-    <div>
-      <h1 id="productName">สินค้า</h1>
-      <p id="productDescription"></p>
-<h2 id="productPrice"></h2>
-
-<div class="quantity-control">
-  <button onclick="changeProductQuantity(-1)">−</button>
-  <span id="productQuantity">1</span>
-  <button onclick="changeProductQuantity(1)">+</button>
-</div>
-
-<button id="addButton">เพิ่มลงตะกร้า</button>
-    </div>
-  </div>
+  <div id="productContent"></div>
 </main>
 
+<footer>
+  © 2026 MONO Store. All rights reserved.
+</footer>
+
 <script>
-const products = {
-  phone: {
-    name: "Smart Phone",
-    price: 19900,
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800",
-    description: "สมาร์ตโฟนดีไซน์ทันสมัย ประสิทธิภาพสูง เหมาะสำหรับการใช้งานทุกวัน"
-  },
-  laptop: {
-    name: "Ultra Laptop",
-    price: 39900,
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800",
-    description: "แล็ปท็อปประสิทธิภาพสูง สำหรับการทำงานและความบันเทิง"
-  },
-  headphone: {
-    name: "Wireless Headphone",
-    price: 5900,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
-    description: "หูฟังไร้สาย ดีไซน์เรียบหรู พร้อมประสบการณ์เสียงคุณภาพ"
-  }
-};
-
-
 const id = new URLSearchParams(location.search).get("id");
-const product = products[id];
+const product = PRODUCTS.find(item => item.id === id);
 
-let productQuantity = 1;
+let quantity = 1;
 
-function changeProductQuantity(amount) {
-  productQuantity += amount;
-
-  if (productQuantity < 1) {
-    productQuantity = 1;
+function renderDetail() {
+  if (!product) {
+    document.getElementById("productContent").innerHTML =
+      '<div class="empty-message">ไม่พบสินค้าที่ต้องการ <br><a href="products.html">กลับไปหน้าสินค้า</a></div>';
+    return;
   }
 
-  document.getElementById("productQuantity").textContent = productQuantity;
+  document.getElementById("productContent").innerHTML = `
+    <div class="product-detail">
+      <div class="picture">
+        <img src="${product.image}" alt="${product.name}">
+      </div>
+
+      <div>
+        <div class="tag">${product.bestseller ? "สินค้าขายดี" : "MONO Collection"}</div>
+        <h1>${product.name}</h1>
+        <p>${product.description}</p>
+        <h2>฿${formatPrice(product.price)}</h2>
+
+        <div class="quantity-control">
+          <button onclick="changeQuantity(-1)">−</button>
+          <span id="quantityValue">1</span>
+          <button onclick="changeQuantity(1)">+</button>
+        </div>
+
+        <div class="product-actions">
+          <button class="primary-button" onclick="addSelectedProduct()">
+            เพิ่มลงตะกร้า
+          </button>
+          <button id="favoriteButton" class="favorite-button"
+            onclick="handleFavorite()">
+            ${isFavorite(product.id) ? "♥" : "♡"}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  updateFavoriteButton();
 }
 
-if (product) {
-  document.getElementById("productImage").src = product.image;
-  document.getElementById("productName").textContent = product.name;
-  document.getElementById("productDescription").textContent = product.description;
-  document.getElementById("productPrice").textContent =
-    product.price.toLocaleString("th-TH") + " บาท";
-
-  document.getElementById("addButton").onclick = () => {
-    let cart = JSON.parse(localStorage.getItem("monoCart")) || [];
-    const existing = cart.find(item => item.name === product.name);
-
-    if (existing) {
-      existing.quantity += productQuantity;
-    } else {
-      cart.push({
-        name: product.name,
-        price: product.price,
-        quantity: productQuantity
-      });
-    }
-
-    localStorage.setItem("monoCart", JSON.stringify(cart));
-
-    alert("เพิ่มสินค้า " + productQuantity + " ชิ้นลงตะกร้าแล้ว");
-
-    productQuantity = 1;
-    document.getElementById("productQuantity").textContent = 1;
-  };
-} else {
-  document.querySelector("main").innerHTML =
-    "<h2>ไม่พบสินค้าที่ต้องการ</h2><a href='index.html'>กลับหน้าร้าน</a>";
+function changeQuantity(amount) {
+  quantity = Math.max(1, quantity + amount);
+  document.getElementById("quantityValue").textContent = quantity;
 }
 
+function addSelectedProduct() {
+  addToCart(product.id, quantity);
+  alert("เพิ่ม " + quantity + " ชิ้นลงตะกร้าแล้ว");
+}
+
+function handleFavorite() {
+  toggleWishlist(product.id);
+  updateFavoriteButton();
+}
+
+function updateFavoriteButton() {
+  const button = document.getElementById("favoriteButton");
+  if (!button) return;
+
+  const favorite = isFavorite(product.id);
+  button.textContent = favorite ? "♥" : "♡";
+  button.classList.toggle("active", favorite);
+}
+
+renderDetail();
+updateCartBadges();
 </script>
 
 </body>
