@@ -1,1 +1,485 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Checkout - MONO Store">
+  <title>Checkout | MONO Store</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="store.js"></script>
+
+  <style>
+    .checkout-container {
+      max-width: 1100px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .checkout-panel {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .checkout-panel h2 {
+      font-size: 21px;
+      margin: 0 0 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d5d5d5;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 15px;
+    }
+
+    .form-group textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .shipping-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #ddd;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .shipping-option input {
+      width: 17px;
+      height: 17px;
+    }
+
+    .shipping-option span {
+      flex: 1;
+    }
+
+    .summary-item,
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    .summary-total {
+      font-size: 18px;
+      font-weight: 700;
+      border-bottom: 0;
+      padding-top: 20px;
+    }
+
+    .checkout-button {
+      width: 100%;
+      border: 0;
+      border-radius: 30px;
+      padding: 15px;
+      background: #1d1d1f;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .checkout-button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 25px;
+      color: #555;
+      text-decoration: none;
+    }
+
+    .success-panel {
+      max-width: 650px;
+      margin: 60px auto;
+      padding: 35px 25px;
+      text-align: center;
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 18px;
+    }
+
+    .success-panel h1 {
+      margin-bottom: 12px;
+    }
+
+    .order-number {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 20px 0;
+    }
+
+    .success-details {
+      text-align: left;
+      background: #f7f7f7;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .success-panel a {
+      display: inline-block;
+      background: #1d1d1f;
+      color: white;
+      text-decoration: none;
+      padding: 13px 25px;
+      border-radius: 30px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 750px) {
+      .checkout-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .checkout-container {
+        margin-top: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <nav>
+      <a href="index.html">MONO.</a>
+      <div>
+        <a href="index.html">หน้าหลัก</a>
+        <a href="products.html">สินค้า</a>
+        <a href="cart.html">ตะกร้า (<span data-cart-count>0</span>)</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="checkout-container" id="checkoutPage">
+
+    <a href="cart.html" class="back-link">← กลับไปตะกร้าสินค้า</a>
+
+    <h1>Checkout</h1>
+    <p>กรอกข้อมูลเพื่อดำเนินการสั่งซื้อ</p>
+
+    <div class="checkout-layout">
+
+      <form id="checkoutForm">
+
+        <section class="checkout-panel">
+          <h2>1. ข้อมูลผู้ซื้อ</h2>
+
+          <div class="form-group">
+            <label for="customerName">ชื่อ-นามสกุล</label>
+            <input id="customerName" name="customerName"
+              type="text" autocomplete="name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customerPhone">เบอร์โทรศัพท์</label>
+            <input id="customerPhone" name="customerPhone"
+              type="tel" autocomplete="tel"
+              pattern="[0-9+\- ]{9,15}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customerEmail">อีเมล</label>
+            <input id="customerEmail" name="customerEmail"
+              type="email" autocomplete="email" required>
+          </div>
+        </section>
+
+        <section class="checkout-panel">
+          <h2>2. ที่อยู่จัดส่ง</h2>
+
+          <div class="form-group">
+            <label for="customerAddress">บ้านเลขที่ ถนน และรายละเอียดที่อยู่</label>
+            <textarea id="customerAddress" name="customerAddress"
+              autocomplete="street-address" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="customerSubdistrict">ตำบล / แขวง</label>
+            <input id="customerSubdistrict" name="customerSubdistrict" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customerDistrict">อำเภอ / เขต</label>
+            <input id="customerDistrict" name="customerDistrict" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customerProvince">จังหวัด</label>
+            <input id="customerProvince" name="customerProvince" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customerPostcode">รหัสไปรษณีย์</label>
+            <input id="customerPostcode" name="customerPostcode"
+              inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required>
+          </div>
+        </section>
+
+        <section class="checkout-panel">
+          <h2>3. วิธีจัดส่ง</h2>
+
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="standard"
+              data-price="50" checked>
+            <span>จัดส่งปกติ (3–5 วัน)</span>
+            <strong>50 บาท</strong>
+          </label>
+
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="express"
+              data-price="100">
+            <span>จัดส่งด่วน (1–2 วัน)</span>
+            <strong>100 บาท</strong>
+          </label>
+        </section>
+
+        <button type="submit" class="checkout-button" id="submitOrder">
+          ยืนยันคำสั่งซื้อ
+        </button>
+
+      </form>
+
+      <aside class="checkout-panel">
+        <h2>สรุปคำสั่งซื้อ</h2>
+
+        <div id="orderItems"></div>
+
+        <div class="summary-item">
+          <span>รวมราคาสินค้า</span>
+          <strong id="subtotal">0 บาท</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>ค่าจัดส่ง</span>
+          <strong id="shippingCost">50 บาท</strong>
+        </div>
+
+        <div class="summary-total">
+          <span>ยอดรวมทั้งหมด</span>
+          <span id="grandTotal">0 บาท</span>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    const money = value =>
+      Number(value).toLocaleString("th-TH") + " บาท";
+
+    function getShippingCost() {
+      const selected = document.querySelector(
+        'input[name="shipping"]:checked'
+      );
+      return selected ? Number(selected.dataset.price) : 50;
+    }
+
+    function renderCheckout() {
+      const cart = getCart();
+      const itemsContainer = document.getElementById("orderItems");
+      const submitButton = document.getElementById("submitOrder");
+
+      itemsContainer.replaceChildren();
+
+      if (cart.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "ไม่มีสินค้าในตะกร้า";
+        itemsContainer.appendChild(message);
+
+        submitButton.disabled = true;
+        document.getElementById("subtotal").textContent = money(0);
+        document.getElementById("shippingCost").textContent = money(0);
+        document.getElementById("grandTotal").textContent = money(0);
+        return;
+      }
+
+      submitButton.disabled = false;
+
+      let subtotal = 0;
+
+      cart.forEach(item => {
+        const quantity = Math.max(0, Number(item.quantity) || 0);
+        const price = Math.max(0, Number(item.price) || 0);
+        const itemTotal = price * quantity;
+        subtotal += itemTotal;
+
+        const row = document.createElement("div");
+        row.className = "summary-item";
+
+        const name = document.createElement("span");
+        name.textContent = `${item.name} × ${quantity}`;
+
+        const priceElement = document.createElement("strong");
+        priceElement.textContent = money(itemTotal);
+
+        row.append(name, priceElement);
+        itemsContainer.appendChild(row);
+      });
+
+      const shipping = getShippingCost();
+
+      document.getElementById("subtotal").textContent = money(subtotal);
+      document.getElementById("shippingCost").textContent = money(shipping);
+      document.getElementById("grandTotal").textContent =
+        money(subtotal + shipping);
+    }
+
+    document.querySelectorAll('input[name="shipping"]').forEach(input => {
+      input.addEventListener("change", renderCheckout);
+    });
+
+    document.getElementById("checkoutForm").addEventListener(
+      "submit",
+      function(event) {
+        event.preventDefault();
+
+        const cart = getCart();
+
+        if (cart.length === 0) {
+          alert("ไม่มีสินค้าในตะกร้า");
+          return;
+        }
+
+        if (!this.reportValidity()) return;
+
+        const formData = new FormData(this);
+        const subtotal = cart.reduce((sum, item) => {
+          return sum + Number(item.price) * Number(item.quantity);
+        }, 0);
+
+        const shipping = getShippingCost();
+        const orderNumber =
+          "MONO-" + Date.now().toString().slice(-10);
+
+        const order = {
+          orderNumber,
+          createdAt: new Date().toISOString(),
+          customer: {
+            name: formData.get("customerName"),
+            phone: formData.get("customerPhone"),
+            email: formData.get("customerEmail"),
+            address: formData.get("customerAddress"),
+            subdistrict: formData.get("customerSubdistrict"),
+            district: formData.get("customerDistrict"),
+            province: formData.get("customerProvince"),
+            postcode: formData.get("customerPostcode")
+          },
+          shipping: formData.get("shipping"),
+          items: cart,
+          subtotal,
+          shippingCost: shipping,
+          total: subtotal + shipping
+        };
+
+        try {
+          const orders = JSON.parse(
+            localStorage.getItem("monoOrders") || "[]"
+          );
+
+          orders.push(order);
+          localStorage.setItem("monoOrders", JSON.stringify(orders));
+          localStorage.setItem("monoLastOrder", JSON.stringify(order));
+
+          saveCart([]);
+
+          showSuccess(order);
+        } catch (error) {
+          alert("ไม่สามารถบันทึกคำสั่งซื้อได้ กรุณาลองใหม่");
+        }
+      }
+    );
+
+    function showSuccess(order) {
+      const page = document.getElementById("checkoutPage");
+      page.replaceChildren();
+
+      const panel = document.createElement("section");
+      panel.className = "success-panel";
+
+      const heading = document.createElement("h1");
+      heading.textContent = "สั่งซื้อสำเร็จ";
+
+      const message = document.createElement("p");
+      message.textContent =
+        "ระบบบันทึกคำสั่งซื้อไว้ในเบราว์เซอร์นี้แล้ว";
+
+      const number = document.createElement("div");
+      number.className = "order-number";
+      number.textContent = "เลขคำสั่งซื้อ: " + order.orderNumber;
+
+      const details = document.createElement("div");
+      details.className = "success-details";
+
+      const customer = document.createElement("p");
+      customer.textContent = "ผู้ซื้อ: " + order.customer.name;
+
+      const address = document.createElement("p");
+      address.textContent =
+        "ที่อยู่: " +
+        order.customer.address + " " +
+        order.customer.subdistrict + " " +
+        order.customer.district + " " +
+        order.customer.province + " " +
+        order.customer.postcode;
+
+      const total = document.createElement("p");
+      total.textContent = "ยอดรวม: " + money(order.total);
+
+      const note = document.createElement("p");
+      note.textContent =
+        "หมายเหตุ: นี่เป็นคำสั่งซื้อทดลอง ยังไม่มีการส่งข้อมูลไปยังร้านค้า";
+
+      details.append(customer, address, total, note);
+
+      const link = document.createElement("a");
+      link.href = "index.html";
+      link.textContent = "กลับไปหน้าร้าน";
+
+      panel.append(heading, message, number, details, link);
+      page.appendChild(panel);
+    }
+
+    renderCheckout();
+  </script>
+
+</body>
+</html>
+
